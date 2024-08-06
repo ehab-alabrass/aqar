@@ -1,0 +1,169 @@
+
+
+import 'dart:developer';
+
+
+import 'package:aqar/core/params/property_param.dart';
+import 'package:aqar/core/public_manager/cubits/ImagePickerController/image_picker_controller_cubit.dart';
+import 'package:aqar/core/utils/constatnts/app_constants.dart';
+import 'package:aqar/core/utils/image_picker_utils.dart';
+import 'package:aqar/features/properties/presentation/widgets/pick_image_from_gallary.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:image_picker/image_picker.dart';
+
+class AddImagesProperty extends StatelessWidget {
+  final PropertyParam param;
+  final imagePick = ImagePickerControllerCubit(ImagePickerUtils());
+  final imagePick2 = ImagePickerControllerCubit(ImagePickerUtils());
+  final ImageProvider image = const AssetImage("assets/images/plus.png");
+  AddImagesProperty({super.key, required this.param});
+  @override
+  Widget build(BuildContext context) {
+    final width = MediaQuery.of(context).size.width;
+    final height = MediaQuery.of(context).size.height;
+    return Scaffold(
+        body: Padding(
+            padding: EdgeInsets.symmetric(vertical: height / 20),
+            child: SingleChildScrollView(child:Column(children: [
+              BlocProvider(
+                  create: (context) {
+                    return imagePick;
+                  },
+                  child: Column(
+                    children: [
+
+                      const Text(AppConstants.propertyPhotoString),
+
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceAround,
+                        children: [
+                          PickImageFromGallary(
+                            imagePickerControllerCubit: imagePick,
+                            width: width,
+                            height: height,
+                            onPressedAdd: () {
+                              imagePick.addImage(0);
+                            },
+                            onPressedDelete: () {
+                              imagePick.deleteImage(0);
+                            },
+                            index: 0,
+                          ),
+                          PickImageFromGallary(
+                            imagePickerControllerCubit: imagePick,
+                            width: width,
+                            height: height,
+                            onPressedAdd: () {
+                              imagePick.addImage(1);
+                            },
+                            onPressedDelete: () {
+                              imagePick.deleteImage(1);
+                            },
+                            index: 1,
+                          )
+                        ],),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceAround,
+                        children: [
+                          PickImageFromGallary(
+                            imagePickerControllerCubit: imagePick,
+                            width: width,
+                            height: height,
+                            onPressedAdd: () {
+                              imagePick.addImage(2);
+                            },
+                            onPressedDelete: () {
+                              imagePick.deleteImage(2);
+                            },
+                            index: 2,
+                          ),
+                          PickImageFromGallary(
+                            imagePickerControllerCubit: imagePick,
+                            width: width,
+                            height: height,
+                            onPressedAdd: () {
+                              imagePick.addImage(3);
+                            },
+                            onPressedDelete: () {
+                              imagePick.deleteImage(3);
+                            },
+                            index: 3,
+                          )
+                        ],),
+                      const Text(AppConstants.ownerShipPhotoString),
+
+
+
+                    ],
+                  )),
+              BlocProvider(create: (context)=>imagePick2,
+                child: Column(
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceAround,
+                      children: [
+                        PickImageFromGallary(
+                          imagePickerControllerCubit: imagePick2,
+                          width: width,
+                          height: height,
+                          onPressedAdd: () {
+                            imagePick2.addImage(0);
+                          },
+                          onPressedDelete: () {
+                            imagePick2.deleteImage(0);
+                          },
+                          index: 0,
+                        ),
+                        PickImageFromGallary(
+                          imagePickerControllerCubit: imagePick2,
+                          width: width,
+                          height: height,
+                          onPressedAdd: () {
+                            imagePick2.addImage(1);
+                          },
+                          onPressedDelete: () {
+                            imagePick2.deleteImage(1);
+                          },
+                          index: 1,
+                        )
+                      ],),
+                  ],
+                ),),
+              TextButton(child: Text('التالي',style: TextStyle(color: Colors.white ),),
+                style: TextButton.styleFrom(backgroundColor: Colors.blue),
+                onPressed: (){
+                log(param.categoryRealEstateTypeId.toString());
+                log(param.typePublicationId.toString());
+                log(param.typeOwnerId.toString());
+                log(param.claddingLevelId.toString());
+                  if(imagePick.files[0]==null&&imagePick.files[1]==null&&imagePick.files[2]==null&&imagePick.files[3]==null||
+                      imagePick2.files[0]==null&&imagePick2.files[1]==null){
+                    ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('يجب إدخال صور'),backgroundColor: Colors.red,));
+                  }
+                  else{
+                    final List<XFile> list1=[];
+                    for(int i=0; i<4;i++){
+                      if(imagePick.files[i]!=null){
+                        list1.add(imagePick.files[i]!);
+                      }
+
+                    }
+                    final List<XFile> list2=[];
+                    for(int i=0; i<2;i++){
+                      if(imagePick2.files[i]!=null){
+                        list2.add(imagePick2.files[i]!);
+                      }
+
+                    }
+
+                    log('done');
+                  }
+                },
+               ),
+
+
+            ],))));
+  }
+}
