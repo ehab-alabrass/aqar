@@ -3,6 +3,8 @@ import 'package:aqar/core/utils/extensions/string_extension.dart';
 import 'package:dio/dio.dart';
 import 'package:image_picker/image_picker.dart';
 
+import 'package:intl/intl.dart';
+
 class UserParam {
   final String? first_name;
   final String? father_name;
@@ -13,9 +15,10 @@ class UserParam {
   final String? email;
   final String? password;
   final String? confirmPassword;
-   int? regionId;
-   int? townId;
+  int? regionId;
+  int? townId;
   int? governorateId;
+
 /////constructor/////////////
   UserParam(
       this.first_name,
@@ -30,6 +33,7 @@ class UserParam {
       this.regionId,
       this.townId,
       this.governorateId);
+
   static const _18_Years = Duration(days: 18 * 365);
 
   ////////////factory/////////////////////////////
@@ -38,13 +42,15 @@ class UserParam {
         null, null, null, null, null, null, null);
   }
 
-  void setGovId(int id){
+  void setGovId(int id) {
     governorateId = id;
   }
-  void setRegId(int id){
+
+  void setRegId(int id) {
     regionId = id;
   }
-  void setTownId(int id){
+
+  void setTownId(int id) {
     townId = id;
   }
 
@@ -60,7 +66,7 @@ class UserParam {
         'image_profile': file,
         'father_name': father_name,
         'last_name': last_name,
-        'birth_date': birth_date,
+        'birth_date': DateFormat('yyyy/MM/dd').format(birth_date!).toString(),
         'phone': phone,
         'governorate_id': governorateId,
         'region_id': regionId,
@@ -84,6 +90,10 @@ class UserParam {
       'password': password,
       'password_confirmation': confirmPassword
     });
+  }
+
+  Map<String, dynamic> toJsonLogin() {
+    return {"email": email, "passowrd": password};
   }
 
   /////validators//////////////////////
@@ -112,9 +122,7 @@ class UserParam {
     if (password == null || password.isWhiteSpace()) {
       return ValidationMessages.emptyField;
     }
-    if (this.password == null) {
-      return "أملاء الحقل السابق أولا";
-    }
+
     if (password != this.password) {
       return ValidationMessages.notSamePassword;
     }
