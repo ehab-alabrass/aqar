@@ -1,12 +1,19 @@
 class AppConstants {
+  ////////////////service provider ///////
+  static const String serviceProviderBusinessPhotos = "معرض الأعمال";
+  static const String serviceProviderIdentificationPapers = "أوراق ثبوتية";
+  static const String towersString = "الأبراج";
+
+  /////////////////////////////////////////
   static const String personalInformation = "المعلومات الشخصية";
   static const String accountInformation = "معلومات الحساب ";
   static const String location = "الموقع";
   static const String livingLocation = "السكن";
-
+  static const String price = "السعر بالألف";
+  static const String space = "*المساحة م";
   static const String name = "الاسم";
   static const String lastName = "اللقب";
-  static const String fatherName = "اللقب";
+  static const String fatherName = "اسم الأب";
   static const String propertyPhotoString = "صور العقار";
   static const String ownerShipPhotoString = "صور الملكية";
 

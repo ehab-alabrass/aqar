@@ -1,12 +1,14 @@
 import 'package:aqar/features/properties/domian/entities/config_entity.dart';
+import 'dart:convert';
 
 abstract class PropertyEntity {
   List<Datum> data;
+  Links? links;
 
   PropertyEntity({
     required this.data,
+    required this.links,
   });
-
 }
 
 class Datum {
@@ -26,7 +28,7 @@ class Datum {
   List<ServiceAndVirtues> serviceAndVirtues;
   List<PropertyImage> propertyImages;
   List<Direction> direction;
-  List<dynamic> contact;
+  List<dynamic>? contact;
 
   Datum({
     required this.id,
@@ -47,43 +49,46 @@ class Datum {
     required this.direction,
     required this.contact,
   });
-factory Datum.fromJson(Map<String,dynamic> json){
-  List<Room> rooms = json['room'].map<Room>((item) {
-    return Room.fromJson(item);
-  }).toList();
-  List<ServiceAndVirtues> sav = json['service_and_virtues'].map<ServiceAndVirtues>((item) {
-    return ServiceAndVirtues.fromJson(item);
-  }).toList();
-  List<PropertyImage> pimg =  json['property_images'].map<PropertyImage>((item) {
-    return PropertyImage.fromJson(item);
-  }).toList();
-  List<Direction> dirs = json['direction'].map<Direction>((item) {
-    return Direction.fromJson(item);
-  }).toList();
-  List<Address> addresses = json['address'].map<Address>((item) {
-    return Address.fromJson(item);
-  }).toList();
 
-  return Datum(
-      id: json['id'],
-      serialNumber: json['serial_number'],
-      area: json['area'],
-      price: json['price'],
-      position: json['position'],
-      description: json['description'],
-      createdAt: json['created_at'],
-      address: addresses,
-      typeOwner: json['type_owner'],
-      categoryRealEstateType: json['category_real_estate_type'],
-      typePublication: json['type_publication'],
-      claddingLevel: json['cladding_level'],
-      room: rooms,
-      serviceAndVirtues: sav,
-      propertyImages: pimg,
-      direction: dirs,
-      contact: json['contact']
-  );
-}
+  factory Datum.fromJson(Map<String, dynamic> json) {
+    List<Room> rooms = json['room'].map<Room>((item) {
+      return Room.fromJson(item);
+    }).toList();
+    List<ServiceAndVirtues> sav =
+        json['service_and_virtues'].map<ServiceAndVirtues>((item) {
+      return ServiceAndVirtues.fromJson(item);
+    }).toList();
+    List<PropertyImage> pimg =
+        json['property_images'].map<PropertyImage>((item) {
+      return PropertyImage.fromJson(item);
+    }).toList();
+    List<Direction> dirs = json['direction'].map<Direction>((item) {
+      return Direction.fromJson(item);
+    }).toList();
+    List<Address> addresses = json['address'].map<Address>((item) {
+      return Address.fromJson(item);
+    }).toList();
+
+    return Datum(
+        id: json['id'],
+        serialNumber: json['serial_number'],
+        area: json['area'],
+        price: json['price'],
+        position: json['position'],
+        description: json['description'],
+        createdAt: json['created_at'],
+        address: addresses,
+        typeOwner: TypeOwner.fromJson(json['type_owner']),
+        categoryRealEstateType:
+            CategoryRealEstateType.fromJson(json['category_real_estate_type']),
+        typePublication: TypePublication.fromJson(json['type_publication']),
+        claddingLevel: CladdingLevel.fromJson(json['cladding_level']),
+        room: rooms,
+        serviceAndVirtues: sav,
+        propertyImages: pimg,
+        direction: dirs,
+        contact: null);
+  }
 }
 
 class Address {
@@ -94,12 +99,13 @@ class Address {
     required this.type,
     required this.value,
   });
-factory Address.fromJson(Map<String,dynamic> json){
-  return Address(
+
+  factory Address.fromJson(Map<String, dynamic> json) {
+    return Address(
       type: json['type'],
-      value: json['value'],
-  );
-}
+      value: Value.fromJson(json['value']),
+    );
+  }
 }
 
 class Value {
@@ -111,15 +117,15 @@ class Value {
     required this.name,
   });
 
-  factory Value.fromJson(Map<String,dynamic> json){
+  factory Value.fromJson(Map<String, dynamic> json) {
     return Value(
       id: json['id'],
       name: json['name'],
     );
   }
-
 }
-class ServiceAndVirtues{
+
+class ServiceAndVirtues {
   int id;
   String type;
 
@@ -128,15 +134,16 @@ class ServiceAndVirtues{
     required this.type,
   });
 
-  factory ServiceAndVirtues.fromJson(Map<String,dynamic> json){
+  factory ServiceAndVirtues.fromJson(Map<String, dynamic> json) {
     return ServiceAndVirtues(
       id: json['id'],
       type: json['type'],
     );
   }
 }
+
 ///////////////////////////////////////
-class Direction{
+class Direction {
   int id;
   String type;
 
@@ -145,15 +152,16 @@ class Direction{
     required this.type,
   });
 
-  factory Direction.fromJson(Map<String,dynamic> json){
+  factory Direction.fromJson(Map<String, dynamic> json) {
     return Direction(
       id: json['id'],
       type: json['type'],
     );
   }
 }
+
 ///////////////////////////////
-class TypeOwner{
+class TypeOwner {
   int id;
   String type;
 
@@ -162,13 +170,14 @@ class TypeOwner{
     required this.type,
   });
 
-  factory TypeOwner.fromJson(Map<String,dynamic> json){
+  factory TypeOwner.fromJson(Map<String, dynamic> json) {
     return TypeOwner(
       id: json['id'],
       type: json['type'],
     );
   }
 }
+
 class CategoryRealEstateType {
   int id;
   String type;
@@ -177,11 +186,11 @@ class CategoryRealEstateType {
     required this.id,
     required this.type,
   });
-  factory CategoryRealEstateType.fromJson(Map<String,dynamic> json){
-    return CategoryRealEstateType(
-        id: json['id'],
-        type: json['type'],
 
+  factory CategoryRealEstateType.fromJson(Map<String, dynamic> json) {
+    return CategoryRealEstateType(
+      id: json['id'],
+      type: json['type'],
     );
   }
 }
@@ -196,13 +205,11 @@ class CladdingLevel {
     required this.name,
     required this.description,
   });
-factory CladdingLevel.fromJson(Map<String,dynamic> json){
-  return CladdingLevel(
-      id: json['id'],
-      name: json['name'],
-      description: json['description']
-  );
-}
+
+  factory CladdingLevel.fromJson(Map<String, dynamic> json) {
+    return CladdingLevel(
+        id: json['id'], name: json['name'], description: json['description']);
+  }
 }
 
 class PropertyImage {
@@ -213,11 +220,11 @@ class PropertyImage {
     required this.id,
     required this.url,
   });
-  factory PropertyImage.fromJson(Map<String,dynamic> json){
-    return PropertyImage(
-        id: json['id'],
-        url: json['url'],
 
+  factory PropertyImage.fromJson(Map<String, dynamic> json) {
+    return PropertyImage(
+      id: json['id'],
+      url: json['url'],
     );
   }
 }
@@ -232,12 +239,12 @@ class Room {
     required this.type,
     required this.numberOfRoom,
   });
-  factory Room.fromJson(Map<String,dynamic> json){
+
+  factory Room.fromJson(Map<String, dynamic> json) {
     return Room(
         id: json['id'],
         type: json['type'],
-        numberOfRoom: json['number_of_room']
-    );
+        numberOfRoom: json['number_of_room']);
   }
 }
 
@@ -251,11 +258,41 @@ class TypePublication {
     required this.type,
     required this.symbol,
   });
-  factory TypePublication.fromJson(Map<String,dynamic> json){
+
+  factory TypePublication.fromJson(Map<String, dynamic> json) {
     return TypePublication(
-        id: json['id'],
-        type: json['type'],
-        symbol: json['symbol']
-    );
+        id: json['id'], type: json['type'], symbol: json['symbol']);
   }
+}
+
+class Links {
+  String? first;
+  String? last;
+  dynamic prev;
+  String? next;
+
+  Links({
+    this.first,
+    this.last,
+    this.prev,
+    this.next,
+  });
+
+  factory Links.fromRawJson(String str) => Links.fromJson(json.decode(str));
+
+  String toRawJson() => json.encode(toJson());
+
+  factory Links.fromJson(Map<String, dynamic> json) => Links(
+        first: json["first"],
+        last: json["last"],
+        prev: json["prev"],
+        next: json["next"],
+      );
+
+  Map<String, dynamic> toJson() => {
+        "first": first,
+        "last": last,
+        "prev": prev,
+        "next": next,
+      };
 }

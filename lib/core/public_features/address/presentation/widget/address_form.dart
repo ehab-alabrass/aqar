@@ -19,7 +19,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class AddressForm extends StatefulWidget {
-  final AddUserCubit param;
   final double height;
   final double listWidth;
   final double listHeight;
@@ -30,7 +29,6 @@ class AddressForm extends StatefulWidget {
     required this.height,
     required this.listWidth,
     required this.listHeight,
-    required this.param,
     required this.onAddressChange,
   });
 

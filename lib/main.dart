@@ -1,17 +1,72 @@
+import 'dart:async';
 import 'dart:developer';
-import 'package:aqar/features/profile/presentation/pages/register_screen.dart';
-import 'package:aqar/features/properties/presentation/manager/cubites/config_cubit.dart';
-import 'package:aqar/features/properties/presentation/pages/add_photos_property_screen.dart';
-import 'package:dio/dio.dart';
+import 'dart:io';
+
+import 'package:aqar/core/config/themes/app_theme.dart';
+import 'package:aqar/features/lujain/Bussnies_logic_layer/home/cubit.dart';
+import 'package:aqar/features/lujain/dio/dio_helper.dart';
+import 'package:aqar/features/lujain/presentaition_layer/screenes/home.dart';
+
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'features/properties/presentation/pages/add_property_screen.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'core/config/themes/app_colors.dart';
+
+import 'features/lujain/fireBase/firebase.dart';
+import 'features/lujain/presentaition_layer/screenes/notifications/notifications.dart';
 import 'generated/l10n.dart';
 import 'package:aqar/core/config/injections/injections.dart' as di;
-void main() async{
+
+late final fcMToken;
+
+final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+// late final String fcMToken;
+Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message,) async {
+  await FireBase().showNotification(message);
+
+  final notification = message.notification;
+  if (notification == null) return;
+  if (WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
+    print(notification.title);
+    print(notification.body);
+    print(message.data);
+    print("hhhhhhhhhhhhhhhhhhh");
+    // FireBase().initAndroidChannel(message);
+  }
+}
+
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  await DioHelper.init();
+
   await di.init();
+
+//  di.obj<SharedPreferences>().remove("token");
+  log("${di.obj<SharedPreferences>().getString("token")}");
+  Platform.isAndroid
+      ? await Firebase.initializeApp(
+      options: const FirebaseOptions(
+          apiKey: "AIzaSyC5D2E29ePbe5ZqXACi9Sm4JotSJwOUx3Q",
+          appId: "1:956445058183:android:4527d586d937b4ad910422",
+          messagingSenderId: "956445058183",
+          projectId: "aqarservices-ef2e9"))
+      : await Firebase.initializeApp();
+  await FirebaseMessaging.instance.requestPermission();
+  fcMToken = await FirebaseMessaging.instance.getToken();
+  print('Token:${fcMToken}');
+  FirebaseMessaging.onBackgroundMessage(
+      await firebaseMessagingBackgroundHandler);
+  await FireBase().initNotifications();
+  // await FireBase().initNotifications();
+  // await FirebaseMessaging.instance.requestPermission();
+  // fcMToken = (await FirebaseMessaging.instance.getToken())!;
+
   runApp(const MyApp());
 }
 
@@ -21,14 +76,68 @@ class MyApp extends StatelessWidget {
   // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    return ScreenUtilInit(
+      designSize: const Size(360, 690),
+      minTextAdapt: true,
+      splitScreenMode: true,
+      builder: (context, child) =>
+          MultiBlocProvider(
+            // builder:(context,Widget){
+            //   return MediaQuery.of(context).copyWith(textScaleFactor: 1.0),
+            // },
+            providers: [
+              BlocProvider(create: (BuildContext context) => HomeCubit()),
+            ],
+            child: MaterialApp(
+                navigatorKey: navigatorKey,
+                debugShowCheckedModeBanner: false,
+                locale: const Locale('ar'),
+                title: 'Flutter Demo',
+                theme: ThemeData(
+                  scaffoldBackgroundColor: Colors.white,
+                  inputDecorationTheme: InputTheme().theme(),
+                  appBarTheme: AppBarTheme(
+                    iconTheme: const IconThemeData(color: Colors.white),
+                    backgroundColor: Colors.white60,
+                    titleTextStyle: TextStyle(
+                      color: AppColors.myBlue,
+                      fontSize: 29.sp,
+                      fontWeight: FontWeight.bold,
+                    ),
+                    elevation: 0.0,
+                  ),
+                  textButtonTheme: null,
+                  buttonTheme: null,
+                  textTheme: TextTheme().apply(fontSizeFactor: 1.sp),
+                  // colorScheme: ColorScheme(background: Colors.white60),
+                ),
+                localizationsDelegates: const [
+                  S.delegate,
+                  GlobalMaterialLocalizations.delegate,
+                  GlobalWidgetsLocalizations.delegate,
+                  GlobalCupertinoLocalizations.delegate,
+                ],
+                supportedLocales: const [
+                  Locale('en'), // English
+                  Locale('ar'), // Arabic
+                ],
+                routes: {Notifications.route: (context) => Notifications()},
+                home: const Home()),
+          ),
+    );
+  }
+}
+/*
+* MaterialApp(
       debugShowCheckedModeBanner: false,
       locale: const Locale('ar'),
       theme: ThemeData(
-          appBarTheme: const AppBarTheme(
-              centerTitle: true,
-              color: Colors.blue
-          )
+        inputDecorationTheme: InputTheme().theme(),
+        appBarTheme: const AppBarTheme(
+          iconTheme: IconThemeData(color: Colors.white),
+        ),
+        textButtonTheme: null,
+        buttonTheme: null,
       ),
       localizationsDelegates: const [
         S.delegate,
@@ -40,83 +149,5 @@ class MyApp extends StatelessWidget {
         Locale('en'), // English
         Locale('ar'), // Arabic
       ],
-      home: RegisterScreen(),
-
-
-    );
-  }
-}
-
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
-
-  // This widget is the home page of your application. It is stateful, meaning
-  // that it has a State object (defined below) that contains fields that affect
-  // how it looks.
-
-  // This class is the configuration for the state. It holds the values (in this
-  // case the title) provided by the parent (in this case the App widget) and
-  // used by the build method of the State. Fields in a Widget subclass are
-  // always marked "final".
-
-  final String title;
-
-  @override
-  State<MyHomePage> createState() => _MyHomePageState();
-}
-
-class _MyHomePageState extends State<MyHomePage> {
-
-
-  @override
-  Widget build(BuildContext context) {
-      return Scaffold(
-      appBar: AppBar(
-            backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        title: Text(widget.title),
-        centerTitle: false,
-      ),
-      body:BlocProvider(
-        create: (_)=>di.obj<ConfigCubit>()..getConfig(),
-
-
-        child: BlocBuilder<ConfigCubit,ConfigState>(
-          builder: (context,state){
-            if(state is LoadingConfigState){
-              log("loading");
-
-              return const CircularProgressIndicator();
-            }
-            if(state is SuccessConfigState){
-              log("success");
-              return Column(children: [
-                state.configEntity.msg.roomType!=null?  Center(child:Text(state.configEntity.msg.roomType![0].type.toString(),style: TextStyle(color: Colors.red,fontSize: 10))):Center(),
-
-
-
-                Center(child:Text(state.configEntity.status.toString(),style: TextStyle(color: Colors.red,fontSize: 10))),
-                Center(child:Text(state.configEntity.errNum.toString(),style: TextStyle(color: Colors.red,fontSize: 10))),
-                Center(child:Text(state.configEntity.msg.status![0].type.toString(),style: TextStyle(color: Colors.red,fontSize: 10))),
-                Center(child:Text(state.configEntity.msg.direction![0].type.toString(),style: TextStyle(color: Colors.red,fontSize: 10))),
-                Center(child:Text(state.configEntity.msg.categoryRealEstate![0].type.toString(),style: TextStyle(color: Colors.red,fontSize: 10))),
-                Center(child:Text(state.configEntity.msg.workWay![0].toString(),style: TextStyle(color: Colors.red,fontSize: 10))),
-                Center(child:Text(state.configEntity.msg.roomType![0].type.toString(),style: TextStyle(color: Colors.red,fontSize: 10))),
-
-              ],);
-            }
-            if(state is FailedConfigState){
-              log("failed");
-
-              return const Center(child:Text('failed'));
-
-            }
-            log("another");
-
-            return Center();
-          }
-          ,),
-      )
-
-    );
-  }
-}
+      home:AddProperty(),
+    )*/

@@ -18,6 +18,7 @@ class AddUserCubit extends Cubit<AddUserState> {
   AddUserCubit({required this.registerUseCase}) : super(AddUserInitial());
 
   Future<void> register(XFile? imageProfile) async {
+    emit(LoadingAddUserState());
     final response = await registerUseCase.call(userParam, imageProfile);
     response.fold((failure) {
       emit(FailedAddUserState(message: _mapErrorMessage(failure)));

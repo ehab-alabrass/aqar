@@ -4,15 +4,21 @@ part of 'add_service_provider_cubit.dart';
 abstract class AddServiceProviderState {}
 
 class AddServiceProviderInitial extends AddServiceProviderState {}
-class LoadingState extends AddServiceProviderState{}
-class SuccessAdd extends AddServiceProviderState{
+
+class AddServiceProviderLoading extends AddServiceProviderState {}
+
+class AddServiceProviderSuccess extends AddServiceProviderState {
   final String message;
 
-  SuccessAdd({required this.message});
+  AddServiceProviderSuccess({required this.message});
+
 
 }
-class FailedAdd extends AddServiceProviderState{
+
+class AddServiceProviderFailed extends AddServiceProviderState {
   final String message;
 
-  FailedAdd({required this.message});
+  AddServiceProviderFailed({required this.message});
+
+
 }

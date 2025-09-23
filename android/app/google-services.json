@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "956445058183",
+    "project_id": "aqarservices-ef2e9",
+    "storage_bucket": "aqarservices-ef2e9.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:956445058183:android:4527d586d937b4ad910422",
+        "android_client_info": {
+          "package_name": "com.example.aqar"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC5D2E29ePbe5ZqXACi9Sm4JotSJwOUx3Q"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

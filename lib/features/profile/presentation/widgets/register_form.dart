@@ -32,8 +32,8 @@ class _RegisterForm extends State<RegisterForm> {
     return Form(
         key: widget.formKey,
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(AppConstants.personalInformation),
             Padding(
               padding:
                   EdgeInsets.symmetric(horizontal: 0.0, vertical: height / 50),

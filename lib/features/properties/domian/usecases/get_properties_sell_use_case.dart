@@ -3,11 +3,11 @@ import 'package:aqar/features/properties/domian/entities/property_entity.dart';
 import 'package:aqar/features/properties/domian/repositories/property_repository.dart';
 import 'package:dartz/dartz.dart';
 
-class GetPropertiesSellUseCase{
+class GetPropertiesSellUseCase {
   final PropertyRepository propertyRepository;
 
   GetPropertiesSellUseCase({required this.propertyRepository});
 
-  Future<Either<Failure,PropertyEntity>>call()async=>await propertyRepository.getPropertiesForSell();
-
+  Future<Either<Failure, PropertyEntity>> call(int pageNumber) async =>
+      await propertyRepository.getPropertiesForSell(pageNumber);
 }
